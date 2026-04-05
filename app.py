@@ -355,12 +355,25 @@ class AudioProcessor:
                     subprocess.run(cmd, check=True, capture_output=True, text=True)
                     os.remove(temp_wav_out)
                     logger.info(f"Сохранён файл: {output_path}")
+                    # Очищаем временный файл
+                    if os.path.exists(wav_path):
+                        os.remove(wav_path)
+                        logger.info(f"Удалён временный файл: {wav_path}")
                     return True
                 except subprocess.CalledProcessError as e:
                     logger.error(f"FFmpeg ошибка: {e.stderr}")
                     save_audio_with_scipy(output_path.rsplit('.', 1)[0] + '.wav', combined, sr)
                     logger.info(f"Сохранён как WAV: {output_path.rsplit('.', 1)[0] + '.wav'}")
+                    # Очищаем временный файл даже при ошибке
+                    if os.path.exists(wav_path):
+                        os.remove(wav_path)
+                        logger.info(f"Удалён временный файл: {wav_path}")
                     return True
+        
+        # Очищаем временный файл если дошли до сюда
+        if os.path.exists(wav_path):
+            os.remove(wav_path)
+            logger.info(f"Удалён временный файл: {wav_path}")
         return False
 
 
