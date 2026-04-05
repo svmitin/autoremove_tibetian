@@ -15,8 +15,8 @@ from dataclasses import dataclass
 import torch
 import numpy as np
 
-# Добавляем путь к app.py
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+# Добавляем путь к app.py (находится в родительской директории)
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 
 from app import (
     AudioSegment,
@@ -34,45 +34,6 @@ from app import (
     print_segments_report,
     SUPPORTED_EXTENSIONS
 )
-
-
-# ============================================================================
-# FIXTURES
-# ============================================================================
-
-@pytest.fixture
-def temp_dir():
-    """Создаёт временную директорию для тестов."""
-    temp = tempfile.mkdtemp()
-    yield temp
-    shutil.rmtree(temp, ignore_errors=True)
-
-
-@pytest.fixture
-def sample_audio_file(temp_dir):
-    """Создаёт простой WAV файл для тестирования."""
-    # Создаём простой WAV файл с тишиной
-    sample_rate = 16000
-    duration = 5  # секунд
-    samples = np.zeros(int(sample_rate * duration), dtype=np.float32)
-    
-    wav_path = os.path.join(temp_dir, "test_audio.wav")
-    from scipy.io import wavfile
-    wavfile.write(wav_path, sample_rate, np.int16(samples * 32767))
-    
-    return wav_path
-
-
-@pytest.fixture
-def mock_audio_segment():
-    """Создаёт мок аудио сегмента."""
-    return AudioSegment(
-        start=10.0,
-        end=20.0,
-        language='ru',
-        confidence=0.95,
-        is_speech=True
-    )
 
 
 # ============================================================================
