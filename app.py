@@ -247,9 +247,39 @@ class AudioProcessor:
             segment = AudioSegment(start=start, end=end, language=lang, confidence=confidence)
             segments.append(segment)
             logger.info(f"Сегмент {i}: [{format_ts(start)} - {format_ts(end)}] язык={lang}, confidence={confidence:.2f}")
+        
+        # Применяем контекстное сглаживание: если соседние сегменты русские, средний тоже русский
+        segments = self._apply_context_smoothing(segments)
+        
         if os.path.exists(wav_path):
             os.remove(wav_path)
         return segments
+    
+    def _apply_context_smoothing(self, segments):
+        """
+        Контекстное сглаживание: если сегмент с низкой уверенностью окружён русскими сегментами,
+        считаем его русским.
+        """
+        if len(segments) < 3:
+            return segments
+        
+        smoothed = segments.copy()
+        
+        for i in range(1, len(segments) - 1):
+            # Проверяем только сегменты с низкой уверенностью или неизвестным языком
+            if segments[i].confidence < self.CONFIDENCE_THRESHOLD or segments[i].language == 'unknown':
+                # Если предыдущий и следующий сегменты русские
+                if segments[i-1].language == 'ru' and segments[i+1].language == 'ru':
+                    smoothed[i] = AudioSegment(
+                        start=segments[i].start,
+                        end=segments[i].end,
+                        language='ru',
+                        confidence=segments[i].confidence,
+                        is_speech=segments[i].is_speech
+                    )
+                    logger.info(f"Контекстное сглаживание: сегмент {i} изменён на 'ru' (окружён русскими сегментами)")
+        
+        return smoothed
 
     def merge_segments(self, segments):
         """Объединяет близкие русские сегменты."""
@@ -325,12 +355,25 @@ class AudioProcessor:
                     subprocess.run(cmd, check=True, capture_output=True, text=True)
                     os.remove(temp_wav_out)
                     logger.info(f"Сохранён файл: {output_path}")
+                    # Очищаем временный файл
+                    if os.path.exists(wav_path):
+                        os.remove(wav_path)
+                        logger.info(f"Удалён временный файл: {wav_path}")
                     return True
                 except subprocess.CalledProcessError as e:
                     logger.error(f"FFmpeg ошибка: {e.stderr}")
                     save_audio_with_scipy(output_path.rsplit('.', 1)[0] + '.wav', combined, sr)
                     logger.info(f"Сохранён как WAV: {output_path.rsplit('.', 1)[0] + '.wav'}")
+                    # Очищаем временный файл даже при ошибке
+                    if os.path.exists(wav_path):
+                        os.remove(wav_path)
+                        logger.info(f"Удалён временный файл: {wav_path}")
                     return True
+        
+        # Очищаем временный файл если дошли до сюда
+        if os.path.exists(wav_path):
+            os.remove(wav_path)
+            logger.info(f"Удалён временный файл: {wav_path}")
         return False
 
 

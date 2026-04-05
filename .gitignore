@@ -2,3 +2,11 @@
 log.txt
 pretrained_models/
 venv/
+__pycache__/
+*.pyc
+*.wav
+_*.m4a
+_*.mp3
+_*.ogg
+_*.flac
+test_sample_*.m4a
