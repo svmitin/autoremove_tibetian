@@ -1,0 +1,4 @@
+.qwen/
+log.txt
+pretrained_models/
+venv/

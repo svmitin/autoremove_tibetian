@@ -1,0 +1,17 @@
+# SpeechBrain для VoxLingua107 (Language Identification)
+speechbrain>=1.0.0
+
+# Обработка аудио
+torchaudio>=2.0.0
+torch>=2.0.0
+
+# Конвертация M4A в WAV
+pydub>=0.25.1
+
+# VAD (Voice Activity Detection)
+silero-vad>=0.4.0
+
+# Утилиты
+tqdm>=4.65.0
+scipy>=1.10.0
+numpy>=1.24.0
